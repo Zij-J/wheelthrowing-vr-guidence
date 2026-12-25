@@ -1,0 +1,38 @@
+services:
+  aruco:
+    # The Aruco image supplies JDK, Android SDK, Gradle, and build tools.
+    build: ./docker/aruco
+    volumes:
+      # Persist sources and caches while mounting the APK output.
+      - ./repos/aruco:/src
+      - ./shared:/shared
+      - gradle_cache:/root/.gradle
+    command: >
+      bash -c 'test -f /src/gradlew || { echo "Aruco submodule is missing; run git submodule update --init --recursive" >&2; exit 1; };
+      printf "sdk.dir=%s\n" "$$ANDROID_HOME" > /src/local.properties &&
+      chmod +x /src/gradlew &&
+      ./gradlew --no-daemon assembleDebug &&
+      cp /src/app/build/outputs/apk/debug/app-debug.apk /shared/'
+  rotgs:
+    # Keep the container name stable and expose the HTTP receiver on the LAN port.
+    image: rotgs:latest
+    container_name: rotgs
+    build: ./docker/rotgs
+    gpus: all
+    working_dir: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount sources and shared data while caching pip downloads.
+      - ./repos/rotgs:/app
+      - ./shared:/shared
+      - pip_cache:/root/.cache/pip
+    stdin_open: true
+    tty: true
+    command: >
+      bash -c 'test -f /app/train.py || { echo "RotGS submodule is missing; run git submodule update --init --recursive" >&2; exit 1; };
+      python /app/receiver.py & exec bash'
+
+volumes:
+  gradle_cache:
+  pip_cache:

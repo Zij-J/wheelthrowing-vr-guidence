@@ -1,0 +1,7 @@
+[submodule "repos/aruco"]
+	path = repos/aruco
+	url = https://github.com/b10902026/Aruco_angle_detection_Android.git
+
+[submodule "repos/rotgs"]
+	path = repos/rotgs
+	url = https://github.com/Zij-J/wheelthrowing-vr-RotGS.git
