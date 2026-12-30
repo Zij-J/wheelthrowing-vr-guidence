@@ -28,20 +28,12 @@ See [build_process_record](docs/build_process_record.md) for detailed build step
     
     Confirm that `CALIBRATION READY` is reached and at least three markers remain visible. The app only sends data after its axis estimator is ready.
 
-5. Connect the Android phone and Windows computer to the same LAN. The app is currently built with the hard-coded server address `http://192.168.50.44:8000`.
+5. Connect the Android phone and Windows computer to the same LAN (phone hotpost to PC or share WiFi), then open the app. 
 
-   Find the Windows computer's IPv4 address:
-
-   ```powershell
-   ipconfig
-   ```
-
-   If it is not `192.168.50.44`, change the URL in [MainActivity.java](repos/aruco/app/src/main/java/com/angletracker/phone/MainActivity.java), rebuild the APK, and reinstall it:
-
-   ```powershell
-   docker compose up --build aruco
-   adb install -r .\shared\app-debug.apk
-   ```
+   If it stays on `searching…`:
+   - Check that `http://<computer-ip>:8000`(tips: `ipconfig`) shows `rotgs-receiver` in the phone's browser. 
+   - Avoid guest Wi-Fi, which usually blocks devices from reaching each other.
+   - The app only searches addresses that share the first three numbers of the phone's IP (e.g. `192.168.50.x`).
 
 6. Verify that data is arriving on the host:
    ```
